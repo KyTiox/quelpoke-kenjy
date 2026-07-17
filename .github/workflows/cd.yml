@@ -1,0 +1,30 @@
+name: CD - Deploy to GCP VM
+
+on:
+  workflow_run:
+    workflows: ["CI - Build and Push to Artifact Registry"]
+    types:
+      - completed
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Deploy application via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_IP }}
+          username: jeanluc
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            sudo su << 'INNER_EOF'
+            gcloud auth configure-docker europe-west1-docker.pkg.dev --quiet
+            docker pull europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-jeanluc/quelpoke:v1.0.0
+            docker stop quelpoke-app || true
+            docker rm quelpoke-app || true
+            docker run -d --name quelpoke-app -p 80:8080 europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-jeanluc/quelpoke:v1.0.0
+            docker ps
+            curl -I http://localhost
+INNER_EOF
