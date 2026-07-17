@@ -9,6 +9,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Correction de la syntaxe de condition de réussite
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Deploy application via SSH
@@ -19,12 +20,11 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
-            sudo su << 'INNER_EOF'
-            gcloud auth configure-docker europe-west1-docker.pkg.dev --quiet
-            docker pull europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-jeanluc/quelpoke:v1.0.0
-            docker stop quelpoke-app || true
-            docker rm quelpoke-app || true
-            docker run -d --name quelpoke-app -p 80:8080 europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-jeanluc/quelpoke:v1.0.0
-            docker ps
-            curl -I http://localhost
-INNER_EOF
+            # Exécution directe des commandes sans heredoc imbriqué complexe
+            sudo gcloud auth configure-docker europe-west1-docker.pkg.dev --quiet
+            sudo docker pull europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-jeanluc/quelpoke:v1.0.0
+            sudo docker stop quelpoke-app || true
+            sudo docker rm quelpoke-app || true
+            sudo docker run -d --name quelpoke-app -p 80:8080 europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-jeanluc/quelpoke:v1.0.0
+            sudo docker ps
+            sudo curl -I http://localhost
